@@ -1,0 +1,44 @@
+{
+  "training": {
+    "format": 1,
+    "width": 16,
+    "parameters": 75233,
+    "seed": 17,
+    "updates": 420,
+    "batch_size": 32,
+    "examples_generated": 13440,
+    "first_loss": 0.6101568484306336,
+    "last_loss": 0.15170720905065538,
+    "train_seconds": 49.23,
+    "torch_version": "2.14.1+cpu"
+  },
+  "evaluation": {
+    "seed": 731,
+    "draws": 16,
+    "sampling_steps": 16
+  },
+  "metrics": {
+    "scattered": {
+      "fields": 32,
+      "hidden_cells": 2048,
+      "idw_rmse": 0.12445678561925888,
+      "diffusion_rmse": 0.02106282114982605,
+      "idw_crps": 0.10090821981430054,
+      "diffusion_crps": 0.01039602980017662,
+      "coverage_80": 0.75048828125,
+      "mean_interval_width": 0.04516061022877693,
+      "max_observed_error": 0.0
+    },
+    "block": {
+      "fields": 32,
+      "hidden_cells": 2048,
+      "idw_rmse": 0.2649000585079193,
+      "diffusion_rmse": 0.1803974211215973,
+      "idw_crps": 0.20828783512115479,
+      "diffusion_crps": 0.0933879166841507,
+      "coverage_80": 0.66650390625,
+      "mean_interval_width": 0.2853703498840332,
+      "max_observed_error": 0.0
+    }
+  }
+}
