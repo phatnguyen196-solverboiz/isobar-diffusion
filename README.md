@@ -45,6 +45,23 @@ Reducing the sampler from 16 to 4 denoiser calls per draw raised scattered RMSE 
 
 The exact outputs are in [`results/benchmark.json`](results/benchmark.json) and [`results/benchmark-4-step.json`](results/benchmark-4-step.json).
 
+## Field-level uncertainty calibration
+
+```sh
+python -m isobar calibrate --threads 1 --checkpoint results/isobar-demo.pt --json runs/calibration.json
+```
+
+The calibration target is to cover at least 80% of the missing cells in at least 80% of new fields from the same outage regime. Each calibration score is the smallest symmetric expansion of the original interval that covers 80% of one field's hidden cells. The score at rank `ceil(0.8 × (n + 1))` from `n` calibration fields becomes the common padding for that regime. This split-conformal construction requires exchangeability at the field level and allows spatial dependence within a field. [Angelopoulos and Bates, *A Gentle Introduction to Conformal Prediction*](https://arxiv.org/abs/2107.07511)
+
+The reference audit uses 32 independent calibration fields and 32 test fields per regime. It reports how often test fields meet the coverage target, the pooled cell coverage, and the mean interval width. The guarantee concerns a fresh exchangeable field and averages over calibration sets. A single 32-field test is a separate empirical check. The original RMSE, CRPS, and demo still describe the uncalibrated ensemble. [Calibration results](results/calibration.json)
+
+| Outage | Fields meeting target, raw | Fields meeting target, calibrated | Mean width, raw | Mean width, calibrated |
+| --- | ---: | ---: | ---: | ---: |
+| Scattered | 7/32 | 31/32 | 0.045 | 0.064 |
+| Block | 13/32 | 27/32 | 0.285 | 0.611 |
+
+The block intervals more than doubled in mean width to reach the field-level target on this run.
+
 ## Research notes
 
 - The cosine noise schedule follows Nichol and Dhariwal. [Improved Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2102.09672)

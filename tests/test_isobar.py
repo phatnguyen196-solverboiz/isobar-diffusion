@@ -5,6 +5,7 @@ from pathlib import Path
 import torch
 
 from isobar.data import IDW, SIZE, Outages, fields, masks, simulate
+from isobar.calibration import field_scores, split_padding, summary
 from isobar.diffusion import Denoiser, RESIDUAL_SCALE, complete, diffusion_loss, schedule
 from isobar.experiment import describe, generator, load
 
@@ -88,6 +89,18 @@ class OutageTests(unittest.TestCase):
             restored, stats = load(path)
             self.assertEqual(stats["format"], 1)
             self.assertTrue(all(torch.equal(a, b) for a, b in zip(model.parameters(), restored.parameters())))
+
+    def test_field_calibration_uses_two_rank_thresholds_and_only_hidden_cells(self):
+        truth = torch.tensor([[1.0, 3.0, 2.0, 6.0, 8.0, 90.0]])
+        known = torch.tensor([[False, False, False, False, False, True]])
+        lower, upper = -torch.ones_like(truth), torch.ones_like(truth)
+        self.assertEqual(field_scores(truth, known, lower, upper).item(), 5.0)
+        padding = split_padding(torch.tensor([0.0, 5.0, 3.0, 1.0]))
+        self.assertEqual(padding, 5.0)
+        self.assertEqual(summary(truth, known, lower, upper)["fields_covering_at_least_80"], 0)
+        self.assertEqual(summary(truth, known, lower - padding, upper + padding)["fields_covering_at_least_80"], 1)
+        with self.assertRaises(ValueError):
+            split_padding(torch.tensor([1.0, 2.0, 3.0]))
 
 
 if __name__ == "__main__":
